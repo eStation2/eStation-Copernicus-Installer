@@ -87,7 +87,7 @@ $ cd <installation_dir>
 <!-- end list -->
 
 ```bash
-$ git clone [https://github.com/eStation2/eStation-Copernicus-Installer.git](https://github.com/eStation2/eStation-Copernicus-Installer.git) 
+$ git clone https://github.com/eStation2/eStation-Copernicus-Installer.git
 ```
 
 3.  Check the content of the directory:
@@ -95,7 +95,14 @@ $ git clone [https://github.com/eStation2/eStation-Copernicus-Installer.git](htt
 <!-- end list -->
 
 ```bash
-$cd eStation-Copernicus-Installer$ ls -sla
+$ cd eStation-Copernicus-Installer
+$  ls -sla
+0	drwxrwxr-x 	8 	adminuser adminuser 	321 	May 	4	11:39	.
+4	drwx------	14 	adminuser adminuser 	4096	May 	5 	16:07 	..
+20	-rwxrwxr-x 	1 	adminuser adminuser	20341	May 	4 	1:39 	copernicus_install.sh
+4	-rw-rw-r-- 	1 	adminuser adminuser 	3466 	May 	4 	11:39 	docker-compose.yml
+4	-rw-rw-r-- 	1 	adminuser adminuser 	897 	May 	4 	10:02 	.env.template
+ 
 ```
 
 The directory should contain `copernicus_install.sh`, `docker-compose.yml`, and `.env.template`.
@@ -109,7 +116,8 @@ The directory should contain `copernicus_install.sh`, `docker-compose.yml`, and 
 Running the command below for the first time will check the current installation version and settings. **Make sure your internet connection is stable.**
 
 ```bash
-$cd /path/to/eStation-Copernicus-Installer$ ./copernicus_install.sh -p 
+$cd <eStation-Copernicus-Installer_dir>
+$ ./copernicus_install.sh -p 
 ```
 
 *(Do not run this as root/sudo)*
@@ -182,6 +190,3 @@ $ git pull
 $ ./copernicus_install.sh -p
 ```
 
-```
-
----

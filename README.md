@@ -1,233 +1,187 @@
-# Climate Station - Python 3.12 in Docker 
+# eStation 4 Copernicus - Python 3.12 in Docker 
 ## Introduction
 
-This installation contains the Climate Station code converted to Python 3.12.
-For the database PostgreSQL 17 is used.
+This installation contains the **eStation 4 Copernicus** code converted to Python 3.12.
+For the database, PostgreSQL 17 is used.
 
 ## Software requirements
-The Climate Station (CS) installer needs the following software packages to be installed on the host machine: 
+The eStation 4 Copernicus installer needs the following software packages to be installed on the host machine: 
 
-•	Docker engine (version 28.03+)
+* **Docker engine** (version 28.03+)
+* **Git** (version 2.22+)
 
-•	Git (version 2.22+)
-
+---
 
 # PREPARATION OF THE INSTALLATION
 ## User Definition
 The user on the host machine that installs the software requirements must have privileges for this. This can be done in two ways:
 
-● Have your system administrator install these requirements as root.
+1. Have your system administrator install these requirements as root.
+2. Give `sudo` (super user do) rights to install the requirements to the user created on the host machine.
 
-● Give sudo(super user do) rights to install the requirements to the CS user created on the host machine (by your system administrator, see below) .
+On the host machine, it is considered best practice to not use the “root” user for installing an application, but to create a dedicated user with “sudo” rights.
 
-On the host machine, it is considered best practice to not use the “root” user for installing an application, but to create a CS user with “sudo” rights.
-
-Create a user (e.g. adminuser) and give this user sudo rights:
+Create a user (e.g., `adminuser`) and give this user sudo rights:
 
 ```bash
 $ adduser adminuser sudo
 $ usermod -aG sudo adminuser
+````
+
+## Installation of Docker
+
+Install all packages as a user with `sudo` rights.
+
+### Docker Engine
+
+Please follow the installation instructions for the OS on your host machine:  
+[https://docs.docker.com/engine/install/](https://docs.docker.com/engine/install/)
+
+Once the installation is completed, verify it by checking the version:
+
+```bash
+$ docker --version 
+Docker version 28.3.3, build 980b856 
 ```
 
-## Installation of Docker and Docker Compose
-Install all packages as root or as a user with sudo rights. All following commands are done by the CS user with sudo.
+> **Important\!** \> The user created in the previous step (e.g., `adminuser`) needs to be able to run Docker without `sudo`. To do so, add the user to the docker group:
 
-Docker Engine
-Please follow the installation instructions for the OS on your host machine: 
-https://docs.docker.com/engine/install/  
-
-Once the installation is completed, check if it is installed fine by checking its version in the command prompt as follows:
-
-●	Docker engine → docker --version
 ```bash
-		$ docker --version
-        Docker version 20.10.14, build a224086
+$ su - adminuser  
+$ sudo groupadd docker 
+$ sudo usermod -aG docker adminuser 
+$ newgrp docker
 ```
 
  
+
 ## Installation of GIT
-The Climate Station installation package is made available in the git, so in order to install it you have to install git  in your machine either as root user or as a user (eg. adminuser) with sudo rights. For example if you’re on a Debian-based distribution, such as Ubuntu, try apt:
+
+The installation package is available via Git. For Debian-based distributions (like Ubuntu):
+
 ```bash
-$ sudo apt install git
+$ sudo apt update && sudo apt install git
 ```
 
-Once installation is completed, check if it is installed fine by checking its version in command prompt as below:
+Verify the installation:
+
 ```bash
 $ git --version
 git version 1.8.3.1
-
 ```
 
-## Cloning the ClimateStation code from Github
-To download the code of the Climate Station you will have to clone the climatestation repository from github on your local machine.
+## Cloning the eStation for Copernicus code from Github
 
-After you installed Git on your computer, open a Terminal and run the following commands:
+To download the code, clone the repository to your local machine.
 
-•	First move to the directory where you want to create the clone. This will be the root directory of the installation indicated as <climatestation_dir>:
+1.  Move to the directory where you want to create the clone (e.g., `/opt` or `/home/adminuser`):
+
+<!-- end list -->
 
 ```bash
-$ cd  <climatestation_dir> (eg. /opt or /home/adminuser)
+$ cd <installation_dir>
 ```
 
-•	Execute git-clone:
+2.  Execute git-clone:
+
+<!-- end list -->
 
 ```bash
-$ git clone https://github.com/eStation2/CS-Installer.git 
-Cloning into "CS-Installer" ...
-remote: Enumerating objects: 17901, done.
-remote: Counting objects: 100% (17901/17901), done.
-remote: Total 25110 (delta 3689), reused 17689 (delta 3527), pack-reused 7209
-Receiving objects: 100% (25110/25110), 173.65MiB | 11.68 MiB/s, done.
-Resolving deltas: 100% (6625/6625), done.
-Checking out files: 100% (34362/34362), done.
+$ git clone [https://github.com/eStation2/eStation-Copernicus-Installer.git](https://github.com/eStation2/eStation-Copernicus-Installer.git) 
 ```
 
-•	Check the content of the directory where the clone has been created and it should contain the following files and directories:
+3.  Check the content of the directory:
+
+<!-- end list -->
 
 ```bash
-$ cd CS-Installer
-$  ls -sla
-0	drwxrwxr-x 	8 	adminuser adminuser 	321 	May 	4	11:39	.
-4	drwx------	14 	adminuser adminuser 	4096	May 	5 	16:07 	..
-20	-rwxrwxr-x 	1 	adminuser adminuser	20341	May 	4 	1:39 	cs_install.sh
-4	-rw-rw-r-- 	1 	adminuser adminuser 	3466 	May 	4 	11:39 	docker-compose.yml
-4	-rw-rw-r-- 	1 	adminuser adminuser 	897 	May 	4 	10:02 	.env.template
- 
+$cd eStation-Copernicus-Installer$ ls -sla
 ```
 
+The directory should contain `copernicus_install.sh`, `docker-compose.yml`, and `.env.template`.
 
-# INSTALLATION OF THE CLIMATE STATION
+-----
+
+# INSTALLATION OF ESTATION 4 COPERNICUS
 
 ## Checking the Current Installation And Settings
-Running the command below for the first time, will check the current installation version and settings.
 
-Make sure that the internet connection is stable!
-
-Open a Terminal and run the following commands:
+Running the command below for the first time will check the current installation version and settings. **Make sure your internet connection is stable.**
 
 ```bash
-$ cd  <CS-Installer_dir> (e.g. /opt/climatestation)
-
-$ ./cs_install.sh -p      [do not run it as root (sudo)]
+$cd /path/to/eStation-Copernicus-Installer$ ./copernicus_install.sh -p 
 ```
-You will be asked to change the settings in the .env file (see figure below).
 
+*(Do not run this as root/sudo)*
 
-![image](https://user-images.githubusercontent.com/9166401/169016554-7821a4cb-4f7e-42b0-820d-33e7332d7cbc.png)
+You will be prompted to change settings in the `.env` file if necessary.
 
 ## Customize User Settings
-For the installation of the Climate Station, there are some important definitions that might need to be updated before continuing the installation, e.g the working directories on the host machine, the proxy settings and others. All these variables are defined in the .env file, which is in the root directory of the installation after you have run ./climatestation.sh the first time (see Figure above).
-You can use ‘vi’ (or another editor like nano or gedit) - to modify definitions in the .env file.
+
+Important definitions (working directories, proxy settings, etc.) are defined in the `.env` file. This file is created after you run the install script for the first time.
+You can use `vi`, `nano`, or `gedit` to modify it.
 
 ```bash
-$ cd <climatestation_dir> (e.g. /opt/climatestation) 
 $ vi .env
 ```
-![image](https://user-images.githubusercontent.com/9166401/169018064-452a0bda-f029-449d-8427-1df0bcb51464.png)
 
-A number of parameters (Figure above) can be customized to match the User’s environment, in terms of volume mapping, proxy definition.
+### Key Parameters:
 
-### Optional:
+  * **DATA\_VOLUME**: Base directory for data and datasets (default `/data`).
+  * **TMP\_VOLUME**: Working directory for temporary files (default `/tmp/climatestation`).
+  * **PROXY settings**: (`HTTP_PROXY`, `HTTPS_PROXY`, etc.) Use these if your host is behind a firewall.
+  * **CS\_PGPORT**: Database port (default `5431`).
+  * **CS\_WEBPORT**: Web interface port (default `8080`).
 
-•	DATA_VOLUME is the base directory for the installation of the data, both static data and datasets (default /data).
+## Building and Starting
 
-•	TMP_VOLUME is a working directory for temporary files, e.g. intermediate steps of computation (default /tmp/climatestation).
-
-●	The 4 PROXY definitions (HTTP_PROXY, HTTPS_PROXY, FTP_PROXY, NO_PROXY) have to be used in case the host machine operates behind a proxy, and are needed to reach the internet.
-
-●	CS_PGPORT by default is 5431 in our installation, but if that port is already used by another service, you can modify it.
-
-●	CS_WEBPORT by default is 8080 in our installation, but if that port is already used by another service, you can modify it.
-
-
-## Building and Starting the Climate Station
-Now that the user settings have been corrected (if needed), we can build and start the Climate Station. Make sure that the internet connection is stable.
-
-Open a Terminal and run the following commands:
+Once settings are verified:
 
 ```bash
-$ cd <CS-Installer-dir>  (e.g. /opt/climatestation)
-$ ./cs_install.sh -p     [do not run it as root (sudo)]
+$ ./copernicus_install.sh -p
 ```
 
-The first time you build the Climate Station might take up to 20 minutes.
-Output when build has finished:
- 
+*Note: The first build may take up to 20 minutes.*
 
-# POST INSTALLATION OPERATIONS AND CHECKS
-## Check If the Climate Station is Running Well
+-----
 
-How to check if the Climate Station is running well?
+# POST INSTALLATION OPERATIONS
+
+## Check the Web Interface
 
 Open a web browser and go to:
+[http://localhost:8080](https://www.google.com/search?q=http://localhost:8080)
 
-http://localhost:8080 
-![image](https://user-images.githubusercontent.com/9166401/169018827-bf2d0109-6d67-4925-8464-6563ecfda063.png)
+## Historical archives
 
- 
-## Checking the Data and Other Directories
+You can download historical archives here:
+[JRC Historical Archives](https://jeodpp.jrc.ec.europa.eu/ftp/private/zyWYcab3a/mv8byUkTRKjsA3JG/Shared/Archives-CS/)
 
-Check the existence of the following directories under the DATA directory indicated in the .env file, by default the /data directory on your host machine.
+## Controlling the Application
 
-On the first build and start of the Climate Station, using ./cs_install.sh (see section 3.3), the sub directories under the /data directory will be created as follows:
- 
-The "data" directory will contain the directories:
-+ processing
-+ ingest
-+ ingest.wrong
-+ static_data
-
-The "static_data" sub directory will contain the following directories:
-+ completeness_bars
-+ db_dump
-+ docs   
-+ get_lists
- + layers
- + log
- + logos
- + requests
- + settings
-
-## Historical archives 
-You can download the historical archives from the link here https://jeodpp.jrc.ec.europa.eu/ftp/private/zyWYcab3a/mv8byUkTRKjsA3JG/Shared/Archives-CS/ 
-
-## Controlling the Climate Station Application
-
-Run the following commands under the Climate Station directory:
+**Stopping:**
 
 ```bash
-$ cd  <CS-Installer_dir>  (e.g. /opt/climatestation)
+$ ./copernicus_install.sh down
 ```
 
-Stopping the Climate Station
-```bash
-$ ./cs_install.sh down
-```
-
-Starting the Climate Station
-```bash
-$ ./cs_install.sh up
-```
-
-Restarting the Climate Station
-```bash
-$ ./cs_install.sh down
-$ ./cs_install.sh up
-```
- 
-# UPGRADING THE CLIMATE STATION
-
-For upgrading the Climate Station version, the same script for its creation and control is used. You need to go into the directory where the Climate Station installer has been cloned, shutdown the containers and then pull the upgrade from git and re-build Climate Station, through the operations indicated below.
-
-●	Navigate to Climate Station folder where is source 
+**Starting:**
 
 ```bash
-$ cd <CS-Installer_dir>   (e.g. /opt/climatestation)
+$ ./copernicus_install.sh up
 ```
 
-●	Update the Climate Station
+-----
+
+# UPGRADING
+
+To upgrade, pull the latest changes from Git and re-run the installation script:
 
 ```bash
 $ git pull
-$ ./cs_install.sh -p
+$ ./copernicus_install.sh -p
 ```
+
+```
+
+---
